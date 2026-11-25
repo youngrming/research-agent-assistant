@@ -1,13 +1,19 @@
 from fastapi import FastAPI
+
 from app.api.routes.health import router as health_router
+from app.api.routes.search import router as search_router
+
 
 app = FastAPI(
     title="Research Knowledge Base Multi-Agent Assistant",
-    description="Stage 1: API skeleton. RAG and LangGraph agents will be added later.",
+    description="Research paper RAG retrieval API.",
     version="0.1.0",
 )
 
+
+# 注册路由
 app.include_router(health_router)
+app.include_router(search_router)
 
 
 @app.get("/", tags=["system"])
