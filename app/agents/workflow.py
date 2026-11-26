@@ -19,6 +19,7 @@ class AgentState(TypedDict, total=False):
     trace: list[str]
     attempts: int
     review_history: list[dict]
+    top_k: int
 
 def research_agent(state: AgentState) -> dict:
     """Research Agent：检索论文。"""
@@ -29,9 +30,9 @@ def research_agent(state: AgentState) -> dict:
         raise ValueError("问题不能为空")
 
     retrieval = SearchService().search(
-        question,
-        top_k=5,
-    )
+    question,
+    top_k=state.get("top_k", 5),
+)
 
     return {
         "strategy": retrieval["strategy"],
