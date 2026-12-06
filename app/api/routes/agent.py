@@ -35,7 +35,7 @@ class AgentAskResponse(BaseModel):
     review_history: list[dict]
     trace: list[str]
     sources: list[dict]
-
+    rerank_applied: bool = False
 
 @router.post(
     "/ask",
@@ -76,4 +76,5 @@ def agent_ask(request: AgentAskRequest) -> AgentAskResponse:
         ),
         trace=result["trace"],
         sources=sources,
+        rerank_applied=result.get("rerank_applied", False),
     )

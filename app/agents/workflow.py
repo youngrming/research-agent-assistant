@@ -5,7 +5,7 @@ from langgraph.graph import StateGraph, START, END
 
 from app.rag.search_service import SearchService
 from app.rag.answer_service import AnswerService
-
+from app.rag.retrieval_pipeline import search_with_optional_rerank
 
 class AgentState(TypedDict, total=False):
     """LangGraph 工作流共享状态。"""
@@ -20,6 +20,7 @@ class AgentState(TypedDict, total=False):
     attempts: int
     review_history: list[dict]
     top_k: int
+    rerank_applied: bool
 
 def research_agent(state: AgentState) -> dict:
     """Research Agent：检索论文。"""
@@ -29,15 +30,17 @@ def research_agent(state: AgentState) -> dict:
     if not question:
         raise ValueError("问题不能为空")
 
-    retrieval = SearchService().search(
-    question,
-    top_k=state.get("top_k", 5),
+    retrieval = search_with_optional_rerank(
+    question = question,
+    top_k = state.get("top_k", 5),
+    search_service=SearchService(),
 )
 
     return {
         "strategy": retrieval["strategy"],
         "chunks": retrieval["results"],
         "trace": state.get("trace", []) + ["research"],
+        "rerank_applied": retrieval.get("rerank_applied", False),
     }
 
 
