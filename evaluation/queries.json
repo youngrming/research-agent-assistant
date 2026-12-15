@@ -1,0 +1,61 @@
+[
+  {
+    "id": "q01",
+    "question": "What is the axial strain sensitivity of the FPI samples?",
+    "relevant_ids": [
+      "paper.pdf:p6:c5"
+    ]
+  },
+  {
+    "id": "q02",
+    "question": "What are the temperature sensitivities of the FPI samples?",
+    "relevant_ids": [
+      "paper.pdf:p5:c8"
+    ]
+  },
+  {
+    "id": "q03",
+    "question": "What temperature range and step were used in the experiment?",
+    "relevant_ids": [
+      "paper.pdf:p5:c7"
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "What axial strain range and step were used in the experiment?",
+    "relevant_ids": [
+      "paper.pdf:p6:c4"
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "How are the FPI and MI cavities arranged in the hybrid sensor?",
+    "relevant_ids": [
+      "paper.pdf:p2:c0",
+      "paper.pdf:p2:c1",
+      "paper.pdf:p3:c1",
+      "paper.pdf:p6:c6",
+      "paper.pdf:p7:c6"
+    ]
+  },
+  {
+    "id": "q06",
+    "question": "What temperature and strain sensitivities are reported for the proposed sensor?",
+    "relevant_ids": [
+      "paper.pdf:p2:c2",
+      "paper.pdf:p6:c5"
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "混合干涉仪由哪两种干涉仪组成？",
+    "relevant_ids": [
+      "paper.pdf:p2:c0",
+      "paper.pdf:p2:c1",
+      "paper.pdf:p3:c1",
+      "paper.pdf:p5:c4",
+      "paper.pdf:p6:c6",
+      "paper.pdf:p7:c6"
+    ]
+  }
+]

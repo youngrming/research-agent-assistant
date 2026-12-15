@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Research Agent Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px #00000010;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        #messages {
+            min-height: 300px;
+            max-height: 55vh;
+            overflow-y: auto;
+        }
+
+        .message.assistant {
+            white-space: normal;
+            line-height: 1.75;
+            color: #263238;
+        }
+
+        .message.assistant p {
+            margin: 0 0 12px;
+        }
+
+        .message.assistant h3 {
+            margin: 18px 0 10px;
+            font-size: 17px;
+            color: #172b4d;
+        }
+
+        .message.assistant ul {
+            padding-left: 24px;
+            margin: 8px 0 16px;
+        }
+
+        .message.assistant li {
+            margin-bottom: 8px;
+        }
+
+        .message.assistant strong {
+            color: #1e40af;
+            font-weight: 700;
+        }
+
+        .message.user {
+            line-height: 1.6;
+        }
+
+        .message {
+            margin: 12px 0;
+            padding: 14px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background: #e7f0ff;
+        }
+
+        .assistant {
+            background: #f1f3f5;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 22px;
+            border: 0;
+            border-radius: 8px;
+            background: #2463eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 8px;
+            color: #667085;
+            font-size: 13px;
+        }
+        
+        .sources-panel,
+        .agent-panel {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #dfe3ea;
+        }
+
+        .sources-panel h4,
+        .agent-panel h4 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #334155;
+        }
+
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .source-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .source-card strong {
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+        .source-card small {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .state-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .state-pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e9edf3;
+            font-size: 12px;
+            color: #334155;
+        }
+
+        .state-pill.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .state-pill.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .agent-trace {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #64748b;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            .sources-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+/* 整体页面布局 */
+body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 24px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    height: calc(100dvh - 48px);
+    min-height: 480px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.container h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.container > p {
+    margin: 0 0 16px;
+    color: #64748b;
+}
+
+/* 聊天消息区域 */
+#messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+/* 聊天气泡 */
+.message {
+    margin: 12px 0;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+.message.user {
+    background: #eaf1ff;
+}
+
+.message.assistant {
+    background: #f5f7fa;
+}
+
+/* 底部输入区域 */
+#chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#question {
+    flex: 1;
+    width: 100%;
+    min-height: 64px;
+    max-height: 140px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font: inherit;
+    resize: vertical;
+}
+
+#question:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb20;
+}
+
+#send-button {
+    flex-shrink: 0;
+    height: 48px;
+    margin-top: 0;
+    padding: 0 20px;
+    border-radius: 10px;
+}
+
+.status {
+    flex-shrink: 0;
+    min-height: 18px;
+    margin-top: 8px;
+}
+
+/* 小屏幕适配 */
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    .container {
+        height: 100dvh;
+        min-height: 0;
+        padding: 16px;
+        border-radius: 0;
+    }
+
+    .container h1 {
+        font-size: 22px;
+    }
+
+    #chat-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #send-button {
+        align-self: flex-end;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Research Agent Assistant</h1>
+        <p>基于 RAG 与 LangGraph 的科研论文问答助手</p>
+
+        <div id="messages"></div>
+
+        <form id="chat-form">
+            <textarea
+                id="question"
+                rows="3"
+                placeholder="请输入你的科研问题..."
+                required
+            ></textarea>
+
+            <button id="send-button" type="submit">
+                发送问题
+            </button>
+        </form>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("question");
+        const messages = document.getElementById("messages");
+        const button = document.getElementById("send-button");
+        const status = document.getElementById("status");
+
+
+function appendFormattedText(parent, text) {
+    // 支持 **加粗**，使用 DOM API 避免 HTML 注入
+    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+
+    for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**")) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            parent.appendChild(strong);
+        } else {
+            parent.appendChild(document.createTextNode(part));
+        }
+    }
+}
+
+function renderMarkdownSafe(text, container) {
+    
+    // 兼容模型返回的转义星号
+    text = text.replace(/\\\*/g, "*");
+
+    // 将加粗小标题拆成独立段落
+    text = text.replace(
+        /[ \t]{2,}(?=\*\*[^*\n]+:\*\*)/g,
+        "\n\n"
+    );
+
+    // 在加粗小标题后增加换行
+    text = text.replace(
+        /(\*\*[^*\n]+:\*\*)[ \t]+/g,
+        "$1\n"
+    );
+
+    // 识别正文中连续出现的列表项
+    text = text.replace(
+        /[ \t]+-\s+(?=(?:For|The)\b)/g,
+        "\n- "
+    );
+
+    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    let list = null;
+
+    for (const raw of lines) {
+        const line = raw.trim();
+
+        if (!line) {
+            list = null;
+            continue;
+        }
+
+        // Markdown 无序列表
+        const bullet = line.match(/^[-*]\s+(.+)$/);
+
+        if (bullet) {
+            if (!list) {
+                list = document.createElement("ul");
+                container.appendChild(list);
+            }
+
+            const li = document.createElement("li");
+            appendFormattedText(li, bullet[1]);
+            list.appendChild(li);
+            continue;
+        }
+
+        list = null;
+
+        // Markdown 标题
+        const heading = line.match(/^#{1,3}\s+(.+)$/);
+
+        const element = document.createElement(
+            heading ? "h3" : "p"
+        );
+
+        appendFormattedText(
+            element,
+            heading ? heading[1] : line
+        );
+
+        container.appendChild(element);
+    }
+}
+
+
+function addMessage(content, role) {
+    const item = document.createElement("div");
+    item.className = "message " + role;
+
+    if (role === "assistant") {
+        renderMarkdownSafe(content, item);
+    } else {
+        item.textContent = content;
+    }
+
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function addAssistantResponse(data) {
+    const item = document.createElement("div");
+    item.className = "message assistant";
+
+    // 1. AI 回答
+    const answer = document.createElement("div");
+    answer.className = "answer-content";
+
+    renderMarkdownSafe(
+        data.answer || "未返回回答",
+        answer
+    );
+
+    item.appendChild(answer);
+
+    // 2. 参考论文
+    if (Array.isArray(data.sources) &&
+        data.sources.length > 0) {
+
+        const section = document.createElement("section");
+        section.className = "sources-panel";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "📚 参考论文";
+        section.appendChild(heading);
+
+        const list = document.createElement("div");
+        list.className = "sources-grid";
+
+        data.sources.forEach(source => {
+            const card = document.createElement("div");
+            card.className = "source-card";
+
+            const title = document.createElement("strong");
+            title.textContent =
+                `[${source.ref}] ${source.source || "未知文件"}`;
+
+            const detail = document.createElement("small");
+            detail.textContent =
+                `第 ${source.page ?? "?"} 页 · ` +
+                `${source.chunk_id || "未知 Chunk"}`;
+
+            card.appendChild(title);
+            card.appendChild(detail);
+            list.appendChild(card);
+        });
+
+        section.appendChild(list);
+        item.appendChild(section);
+    }
+
+    // 3. Agent 执行状态
+    const panel = document.createElement("section");
+    panel.className = "agent-panel";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "⚙️ Agent 执行状态";
+    panel.appendChild(heading);
+
+    const review = document.createElement("span");
+    review.className = data.review_passed
+        ? "state-pill success"
+        : "state-pill warning";
+
+    review.textContent = data.review_passed
+        ? "Review: Passed"
+        : "Review: Not passed";
+
+    const rerank = document.createElement("span");
+    rerank.className = "state-pill";
+
+    rerank.textContent = data.rerank_applied
+        ? "Reranker: Applied"
+        : "Reranker: Not applied";
+
+    const attempts = document.createElement("span");
+    attempts.className = "state-pill";
+
+    attempts.textContent =
+        `生成次数: ${data.attempts ?? "未知"}`;
+
+    const stateRow = document.createElement("div");
+    stateRow.className = "state-row";
+
+    stateRow.appendChild(review);
+    stateRow.appendChild(rerank);
+    stateRow.appendChild(attempts);
+    panel.appendChild(stateRow);
+
+    if (Array.isArray(data.trace)) {
+        const trace = document.createElement("p");
+        trace.className = "agent-trace";
+        trace.textContent =
+            "执行路径: " + data.trace.join(" → ");
+
+        panel.appendChild(trace);
+    }
+
+    item.appendChild(panel);
+
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+
+
+form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    // 防止正在请求时重复提交
+    if (button.disabled) {
+        return;
+    }
+
+    const question = input.value.trim();
+
+    if (!question) {
+        return;
+    }
+
+    // 显示用户问题
+    addMessage(question, "user");
+    input.value = "";
+
+    // 进入加载状态
+    button.disabled = true;
+    status.textContent = "Agent 正在检索和生成回答...";
+
+    try {
+        // 调用 LangGraph 多智能体接口
+        const response = await fetch("/agent/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question,
+                top_k: 5
+            })
+        });
+
+        // 检查 HTTP 状态
+        if (!response.ok) {
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
+
+        // 解析 FastAPI 返回的 JSON
+        const data = await response.json();
+
+        // 渲染 AI 回答、论文引用和 Agent 状态
+        addAssistantResponse(data);
+
+        status.textContent = "回答完成";
+
+    } catch (error) {
+        console.error("Agent 请求失败:", error);
+
+        addMessage(
+            "请求失败：" + error.message,
+            "assistant"
+        );
+
+        status.textContent = "请求失败";
+
+    } finally {
+        // 无论成功失败，都恢复发送按钮
+        button.disabled = false;
+        input.focus();
+    }
+});
+
+    </script>
+</body>
+</html>
